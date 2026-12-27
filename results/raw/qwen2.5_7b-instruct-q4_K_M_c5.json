@@ -1,0 +1,93 @@
+{
+  "summary": {
+    "model": "qwen2.5:7b-instruct-q4_K_M",
+    "concurrency": 5,
+    "max_tokens": 32,
+    "timeout_s": 120.0,
+    "ollama_num_parallel": "1",
+    "completed_requests": 4,
+    "error_requests": 1,
+    "timeout_requests": 1,
+    "error_rate_pct": 20.0,
+    "ttft_p50_s": 39.4699,
+    "ttft_p95_s": 72.8155,
+    "e2e_p50_s": 62.8546,
+    "e2e_p95_s": 92.7365,
+    "user_tok_per_s_mean": 1.418,
+    "user_tok_per_s_p50": 1.395,
+    "total_completion_tokens": 128,
+    "wall_time_s": 121.66,
+    "total_throughput_tok_per_s": 1.052,
+    "cost_per_1m_tokens_usd_at_4090_rate": 195.37,
+    "warmup_s": 1.911,
+    "timestamp_utc": "2026-12-26T23:55:00.036965+00:00"
+  },
+  "prompt": "In one concise sentence, explain why KV-cache memory grows with context length during transformer inference.",
+  "requests": [
+    {
+      "user_id": 0,
+      "ok": false,
+      "timed_out": true,
+      "status_code": 200,
+      "error": "timeout: Request exceeded total timeout of 120.0s",
+      "ttft_s": 97.21605568600353,
+      "total_s": 121.65996449100203,
+      "completion_tokens": 30,
+      "prompt_tokens": 0,
+      "user_tok_per_s": null,
+      "finish_reason": null
+    },
+    {
+      "user_id": 1,
+      "ok": true,
+      "timed_out": false,
+      "status_code": 200,
+      "error": null,
+      "ttft_s": 1.0057294699945487,
+      "total_s": 28.221613748988602,
+      "completion_tokens": 32,
+      "prompt_tokens": 47,
+      "user_tok_per_s": 1.1757839529284908,
+      "finish_reason": "length"
+    },
+    {
+      "user_id": 2,
+      "ok": true,
+      "timed_out": false,
+      "status_code": 200,
+      "error": null,
+      "ttft_s": 28.89517622598214,
+      "total_s": 49.06555116598611,
+      "completion_tokens": 32,
+      "prompt_tokens": 47,
+      "user_tok_per_s": 1.586485134519453,
+      "finish_reason": "length"
+    },
+    {
+      "user_id": 3,
+      "ok": true,
+      "timed_out": false,
+      "status_code": 200,
+      "error": null,
+      "ttft_s": 76.83385926799383,
+      "total_s": 95.5764454450109,
+      "completion_tokens": 32,
+      "prompt_tokens": 47,
+      "user_tok_per_s": 1.7073417562427808,
+      "finish_reason": "length"
+    },
+    {
+      "user_id": 4,
+      "ok": true,
+      "timed_out": false,
+      "status_code": 200,
+      "error": null,
+      "ttft_s": 50.04467659900547,
+      "total_s": 76.64365336499759,
+      "completion_tokens": 32,
+      "prompt_tokens": 47,
+      "user_tok_per_s": 1.2030537972014514,
+      "finish_reason": "length"
+    }
+  ]
+}

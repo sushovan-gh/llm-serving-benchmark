@@ -38,8 +38,8 @@ DEFAULT_MODELS = [
 ]
 DEFAULT_CONCURRENCIES = [1, 5, 10, 25, 50]
 DEFAULT_PROMPT = (
-    "Explain in 3 short bullet points why KV-cache memory grows with context length "
-    "during autoregressive transformer inference."
+    "In one concise sentence, explain why KV-cache memory grows with context length "
+    "during transformer inference."
 )
 
 CSV_COLUMNS = [
@@ -422,6 +422,8 @@ async def main_async(args: argparse.Namespace) -> None:
             rows.append(summary)
             write_summary_csv(csv_path, rows)
             done_keys.add((model, concurrency))
+            # Give Ollama a brief window to cancel disconnected queued requests before the next level.
+            await asyncio.sleep(2.0)
 
             print(
                 f"[load_test] DONE model={model} c={concurrency} "
@@ -450,8 +452,8 @@ def parse_args() -> argparse.Namespace:
         help="Concurrent user levels to test",
     )
     parser.add_argument("--prompt", default=DEFAULT_PROMPT, help="Fixed prompt sent by every user")
-    parser.add_argument("--max-tokens", type=int, default=96, help="Fixed max_tokens per completion")
-    parser.add_argument("--timeout-s", type=float, default=600.0, help="Per-request timeout in seconds")
+    parser.add_argument("--max-tokens", type=int, default=32, help="Fixed max_tokens per completion")
+    parser.add_argument("--timeout-s", type=float, default=120.0, help="Per-request timeout in seconds")
     parser.add_argument("--results-dir", default="results", help="Directory for CSV and raw JSON outputs")
     parser.add_argument("--resume", action="store_true", help="Skip (model, concurrency) pairs already in CSV")
     parser.add_argument("--keep-loaded", action="store_true", help="Do not unload model after its sweep")
