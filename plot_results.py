@@ -151,16 +151,18 @@ def plot_quantization(csv_path: Path, out_dir: Path) -> None:
     bars0 = axes[0].bar(labels, mean_tps, color=colors, width=0.55)
     axes[0].set_title("Mean Decode Speed (tok/s)", fontweight="bold")
     axes[0].set_ylabel("Tokens / sec (higher is faster)")
+    axes[0].set_ylim(0, max(mean_tps) * 1.22)
     axes[0].grid(True, axis="y", linestyle=":", alpha=0.5)
     for b, v in zip(bars0, mean_tps):
-        axes[0].text(b.get_x() + b.get_width() / 2, v + 0.1, f"{v:.2f}", ha="center", va="bottom", fontsize=9)
+        axes[0].text(b.get_x() + b.get_width() / 2, v + max(mean_tps) * 0.03, f"{v:.2f}", ha="center", va="bottom", fontsize=9)
 
     bars1 = axes[1].bar(labels, mean_ttft, color=colors, width=0.55)
     axes[1].set_title("Mean TTFT (seconds)", fontweight="bold")
     axes[1].set_ylabel("Seconds (lower is faster)")
+    axes[1].set_ylim(0, max(mean_ttft) * 1.18)
     axes[1].grid(True, axis="y", linestyle=":", alpha=0.5)
     for b, v in zip(bars1, mean_ttft):
-        axes[1].text(b.get_x() + b.get_width() / 2, v + 0.05, f"{v:.2f}s", ha="center", va="bottom", fontsize=9)
+        axes[1].text(b.get_x() + b.get_width() / 2, v + max(mean_ttft) * 0.03, f"{v:.2f}s", ha="center", va="bottom", fontsize=9)
 
     x = np.arange(len(labels))
     w = 0.35
