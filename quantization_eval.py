@@ -4,7 +4,7 @@ Evaluates both quantizations on 10 fixed prompts spanning factual recall,
 step-by-step reasoning, and strict output formatting. For every prompt we record:
   - TTFT (s), end-to-end latency (s), and decode speed (tokens/s)
   - Deterministic keyword / exact-match pass check against a reference answer
-  - Local LLM-as-a-judge score (1-10) using qwen2.5:7b-instruct-q8_0 as the judge
+  - Local LLM-as-a-judge score (1-10) using qwen2.5:7b-instruct-q4_K_M by default (configurable via --judge-model)
 
 Keeping generation and judging in separate passes ensures only one model is
 loaded in the 15 GB host RAM at any moment.
@@ -140,6 +140,34 @@ async def unload_model(ollama_url: str, model: str) -> None:
             pass
 
 
+async def unload_all_other_models(ollama_url: str, keep_model: str | None = None) -> None:
+    """Evict every loaded model except keep_model and wait until Ollama releases RAM.
+
+    On a 15 GB RAM host with zero swap, loading an 8.1 GB Q8 model while a 4.7 GB
+    Q4 model is still unloading causes Ollama to return HTTP 500. Polling /api/ps
+    ensures the eviction completes before warmup starts.
+    """
+    async with httpx.AsyncClient(base_url=ollama_url, timeout=30.0) as client:
+        try:
+            ps_resp = await client.get("/api/ps")
+            ps_resp.raise_for_status()
+            loaded = [str(m.get("name", "")) for m in ps_resp.json().get("models", []) if m.get("name")]
+            to_evict = [name for name in loaded if name != keep_model]
+            for name in to_evict:
+                await client.post("/api/generate", json={"model": name, "keep_alive": 0})
+            if to_evict:
+                for _ in range(15):
+                    await asyncio.sleep(1.0)
+                    check = await client.get("/api/ps")
+                    if check.status_code != 200:
+                        break
+                    still = [str(m.get("name", "")) for m in check.json().get("models", []) if m.get("name")]
+                    if not any(name in still for name in to_evict):
+                        break
+        except httpx.HTTPError:
+            pass
+
+
 async def stream_generate(
     client: httpx.AsyncClient,
     model: str,
@@ -258,6 +286,7 @@ async def main_async(args: argparse.Namespace) -> None:
                 print(f"[quant_eval] Generations already complete for {model}", flush=True)
                 continue
 
+            await unload_all_other_models(args.ollama_url, keep_model=model)
             print(f"[quant_eval] Warming up {model} ...", flush=True)
             await stream_generate(client, model, "Say OK.", max_tokens=8, timeout_s=args.timeout_s)
 
@@ -290,10 +319,11 @@ async def main_async(args: argparse.Namespace) -> None:
             if model != args.judge_model:
                 await unload_model(args.ollama_url, model)
 
-        # Pass 2: Local LLM-as-judge scoring (uses q8_0 by default so judge is highest precision available).
+        # Pass 2: Local LLM-as-judge scoring (uses q4_K_M by default for tractable CPU runtime; override with --judge-model).
         prompt_by_id = {p.prompt_id: p for p in EVAL_PROMPTS}
         unjudged = [k for k, v in records.items() if v.get("judge_score") is None]
         if unjudged:
+            await unload_all_other_models(args.ollama_url, keep_model=args.judge_model)
             print(f"[quant_eval] Judging {len(unjudged)} responses with {args.judge_model} ...", flush=True)
             for key in unjudged:
                 rec = records[key]
