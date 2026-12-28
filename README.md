@@ -1,5 +1,7 @@
 # LLM Serving Benchmark
 
+[![CI](https://github.com/sushovan-gh/llm-serving-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/sushovan-gh/llm-serving-benchmark/actions/workflows/ci.yml)
+
 A local, open-source LLM serving stack and load-testing harness built to benchmark how an Ollama-backed inference service behaves under concurrency, how quantization trades speed for quality, and how serving throughput maps to dollar cost per 1M tokens.
 
 ## Architecture

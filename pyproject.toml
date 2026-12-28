@@ -1,31 +1,16 @@
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "llm-serving-benchmark"
 version = "0.1.0"
-description = "OpenAI-compatible FastAPI serving wrapper around Ollama with concurrency load testing and quantization trade-off benchmarks."
-readme = "README.md"
-license = { text = "MIT" }
+description = "Local OpenAI-compatible FastAPI wrapper over Ollama with concurrency, quantization, and cost benchmarks."
 requires-python = ">=3.13"
-dependencies = [
-    "fastapi==0.168.5",
-    "uvicorn==0.58.0",
-    "httpx==0.29.0",
-    "pydantic==2.14.4",
-    "matplotlib==3.11.2",
-    "numpy==2.5.5",
-]
-
-[project.optional-dependencies]
-dev = [
-    "pytest==9.2.0",
-]
-
-[tool.setuptools.packages.find]
-where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
 pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
