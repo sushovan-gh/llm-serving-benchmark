@@ -22,7 +22,7 @@ import os
 import re
 import time
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -217,7 +217,7 @@ async def send_one_streaming_request(
             async for line in resp.aiter_lines():
                 # Enforce total wall-clock timeout per request even if tokens trickle slowly.
                 if (time.perf_counter() - t_start) > timeout_s:
-                    raise asyncio.TimeoutError(f"Request exceeded total timeout of {timeout_s}s")
+                    raise TimeoutError(f"Request exceeded total timeout of {timeout_s}s")
 
                 if not line:
                     continue
@@ -279,7 +279,7 @@ async def send_one_streaming_request(
             user_tok_per_s=user_tps,
             finish_reason=finish_reason,
         )
-    except (httpx.TimeoutException, asyncio.TimeoutError) as exc:
+    except (httpx.TimeoutException, TimeoutError) as exc:
         return RequestResult(
             user_id=user_id,
             ok=False,
@@ -374,7 +374,7 @@ async def run_concurrency_level(
         "total_throughput_tok_per_s": round(throughput, 3),
         "cost_per_1m_tokens_usd_at_4090_rate": round(cost_1m, 2) if cost_1m is not None else "",
         "warmup_s": round(warmup_s, 3),
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "timestamp_utc": datetime.now(UTC).isoformat(),
     }
     return summary, results
 

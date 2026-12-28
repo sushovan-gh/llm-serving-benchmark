@@ -52,8 +52,8 @@ def plot_load_test(csv_path: Path, out_dir: Path) -> None:
         p95 = [_to_float(r["ttft_p95_s"]) for r in rows]
         p50 = [_to_float(r["ttft_p50_s"]) for r in rows]
 
-        valid_p95 = [(x, y) for x, y in zip(xs, p95) if y is not None]
-        valid_p50 = [(x, y) for x, y in zip(xs, p50) if y is not None]
+        valid_p95 = [(x, y) for x, y in zip(xs, p95, strict=True) if y is not None]
+        valid_p50 = [(x, y) for x, y in zip(xs, p50, strict=True) if y is not None]
         if valid_p95:
             ax.plot(
                 [x for x, _ in valid_p95],
@@ -153,7 +153,7 @@ def plot_quantization(csv_path: Path, out_dir: Path) -> None:
     axes[0].set_ylabel("Tokens / sec (higher is faster)")
     axes[0].set_ylim(0, max(mean_tps) * 1.22)
     axes[0].grid(True, axis="y", linestyle=":", alpha=0.5)
-    for b, v in zip(bars0, mean_tps):
+    for b, v in zip(bars0, mean_tps, strict=True):
         axes[0].text(b.get_x() + b.get_width() / 2, v + max(mean_tps) * 0.03, f"{v:.2f}", ha="center", va="bottom", fontsize=9)
 
     bars1 = axes[1].bar(labels, mean_ttft, color=colors, width=0.55)
@@ -161,7 +161,7 @@ def plot_quantization(csv_path: Path, out_dir: Path) -> None:
     axes[1].set_ylabel("Seconds (lower is faster)")
     axes[1].set_ylim(0, max(mean_ttft) * 1.18)
     axes[1].grid(True, axis="y", linestyle=":", alpha=0.5)
-    for b, v in zip(bars1, mean_ttft):
+    for b, v in zip(bars1, mean_ttft, strict=True):
         axes[1].text(b.get_x() + b.get_width() / 2, v + max(mean_ttft) * 0.03, f"{v:.2f}s", ha="center", va="bottom", fontsize=9)
 
     x = np.arange(len(labels))
@@ -175,9 +175,9 @@ def plot_quantization(csv_path: Path, out_dir: Path) -> None:
     axes[2].set_ylim(0, 115)
     axes[2].grid(True, axis="y", linestyle=":", alpha=0.5)
     axes[2].legend(fontsize=8)
-    for b, v in zip(b_match, match_pct):
+    for b, v in zip(b_match, match_pct, strict=True):
         axes[2].text(b.get_x() + b.get_width() / 2, v + 1.5, f"{v:.0f}%", ha="center", va="bottom", fontsize=8.5)
-    for b, v in zip(b_judge, judge_mean):
+    for b, v in zip(b_judge, judge_mean, strict=True):
         axes[2].text(b.get_x() + b.get_width() / 2, v * 10 + 1.5, f"{v:.1f}/10", ha="center", va="bottom", fontsize=8.5)
 
     for ax in axes:

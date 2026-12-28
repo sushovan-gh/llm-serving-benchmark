@@ -20,7 +20,7 @@ class Settings:
     default_keep_alive: str = "10m"
 
     @classmethod
-    def from_env(cls) -> "Settings":
+    def from_env(cls) -> Settings:
         """Build Settings from environment variables so container deployments need no code edits."""
         return cls(
             ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/"),
