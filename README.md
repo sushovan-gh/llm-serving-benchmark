@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/sushovan-gh/llm-serving-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/sushovan-gh/llm-serving-benchmark/actions/workflows/ci.yml)
 
+![LLM serving benchmark on CPU: error and timeout rates across 1 to 50 concurrent users for three models. Qwen Q4 failed 92% of requests at 50 users. On ten prompts, Qwen Q8 decoded at 1.62 tokens per second versus 0.98 for Q4 on CPU.](docs/assets/hero.png)
+
 > Part of my [AI engineering portfolio](https://github.com/sushovan-gh).
 
 A local, open-source LLM serving stack and load-testing harness built to benchmark how an Ollama-backed inference service behaves under concurrency, how quantization trades speed for quality, and how serving throughput maps to dollar cost per 1M tokens.
